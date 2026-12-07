@@ -9,17 +9,18 @@ Modules:
     hashtags: HashtagsDashboardPage for the hashtags analyzer
     ngrams: NgramsDashboardPage for the n-grams analyzer
     placeholder: PlaceholderDashboard shown when no dashboard exists yet
-    temporal: TemporalDashboardPage for the temporal analyzer  (planned)
 """
 
 from .base_dashboard import BaseDashboardPage
 from .hashtags import HashtagsDashboardPage
 from .ngrams import NgramsDashboardPage
 from .placeholder import PlaceholderDashboard
+from .time_coordination import TimeCoordinationDashboardPage
 
 _DASHBOARD_REGISTRY: dict[str, type[BaseDashboardPage]] = {
     "hashtags": HashtagsDashboardPage,
     "ngrams": NgramsDashboardPage,
+    "time_coordination": TimeCoordinationDashboardPage,
 }
 
 
@@ -33,5 +34,6 @@ __all__ = [
     "HashtagsDashboardPage",
     "NgramsDashboardPage",
     "PlaceholderDashboard",
+    "TimeCoordinationDashboardPage",
     "get_dashboard",
 ]

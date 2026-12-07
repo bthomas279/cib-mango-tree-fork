@@ -16,4 +16,6 @@ repos:
         entry: python src/cibmangotree/gui/_style_rules.py
         language: system
         types: [python]
-        files: ^src/cibmangotree/gui/(pages/analysis_workflow/run_step|components/(analysis|exit_confirmation|export_outputs|import_options|new_project_dialog))\.py$
+        # Allowlist is FILES_TO_CHECK in gui/_style_rules.py; this only selects
+        # when to run the hook. The script skips non-listed files.
+        files: ^src/cibmangotree/gui/.*\.py$

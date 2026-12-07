@@ -2,12 +2,17 @@
 Main GUI workflow including all pages.
 """
 
+import os
+
 from nicegui import app as nicegui_app
 from nicegui import ui
 
 from cibmangotree.app import App
 from cibmangotree.gui.context import GUIContext
 from cibmangotree.gui.dashboards import PlaceholderDashboard, get_dashboard
+from cibmangotree.gui.dashboards.time_coordination.compare_page import (
+    TimeCoordinationComparePage,
+)
 from cibmangotree.gui.pages import (
     AnalysisConfigAndRunPage,
     ImportDatasetPage,
@@ -92,6 +97,11 @@ def register_pages(app: App) -> GuiSession:
         else:
             PlaceholderDashboard(session=gui_session).render()
 
+    @ui.page(gui_routes.dashboard_time_coordination_compare)
+    def dashboard_time_coordination_compare():
+        """Time-coordination Compare users drill-down (pair set on Explore)."""
+        TimeCoordinationComparePage(session=gui_session).render()
+
     return gui_session
 
 
@@ -104,11 +114,24 @@ def gui_main(app: App):
     """
     register_pages(app)
 
+    # GitHub Codespaces: serve in the browser (no native/pywebview desktop).
+    if os.environ.get("CODESPACES") == "true":
+        ui.run(
+            native=False,
+            host="0.0.0.0",
+            port=8000,
+            title="CIB Mango Tree",
+            favicon="🥭",
+            reload=False,
+            show=False,
+        )
+        return
+
     nicegui_app.native.window_args["min_size"] = (1024, 710)
     ui.run(
         native=True,
         title="CIB Mango Tree",
         favicon="🥭",
         reload=False,
-        window_size=(1060, 720),
+        window_size=(1440, 900),
     )

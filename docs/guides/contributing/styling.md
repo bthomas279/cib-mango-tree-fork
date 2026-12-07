@@ -1,41 +1,123 @@
 # Styling
 
-Shared styles live in `src/cibmangotree/gui/theme.py`. Reuse an existing semantic
-constant before adding another class string or CSS preset.
+For page structure, `GuiPage`, routes, and adding screens, see
+[GUI development](./gui-development.md).
+
+**Set every GUI presentation value in `src/cibmangotree/gui/theme.py`.**
+
+Pages, components, and dashboards must not invent class strings, CSS snippets,
+Quasar `.props()` literals, or brand hexes locally. Define (or reuse) a named
+constant in `theme.py`, then import and apply it.
+
+No: hard-code class/style/props at the call site.
+
+```python
+ui.button("Save", color="primary").classes("w-full mb-4")
+ui.label("Hint").style("max-width: 960px; margin: 0 auto;")
+```
+
+Yes: those live in `theme.py`; Quasar `color=` uses a slot name (see below).
+
+```python
+from cibmangotree.gui.theme import STYLE_CENTERED, WIDTH_FULL_MB_4
+
+ui.button("Save", color="primary").classes(WIDTH_FULL_MB_4)
+ui.label("Hint").style(STYLE_CENTERED)
+```
+
+If the value you need is missing, **add it to `theme.py` first**, then use it.
+
+Do not “just this once” inline a Tailwind class, Quasar prop, or hex in a GUI
+module.
+
+## Quasar color slots (read this)
+
+Quasar widgets (`ui.button`, `ui.icon`, `ui.notify`, …) expect a **named color
+slot** on `color=`, not a raw hex.
+
+`GuiPage._setup_colors()` calls `ui.colors(...)` once per page to override
+Quasar’s default slots with our `gui_colors` hexes (and to register custom
+names like `cancel` / `brand-progress`). After that:
+
+```python
+ui.button("Save", color="primary")  # looks up the slot → brand paint + light text
+```
+
+**Footgun:** passing a hex (or `gui_colors.brand_primary`) to `color=` sets the
+background only. Quasar does not treat that as a named slot, so labels/icons
+often stay **black** on a dark button.
+
+```python
+# Wrong — hex bypasses Quasar slot styling
+ui.button("Save", color=gui_colors.brand_primary)
+
+# Right — slot name registered in _setup_colors
+ui.button("Save", color="primary")
+```
+
+Use `gui_colors.*` hexes for charts, CSS, and other places that need a raw color
+value — not for Quasar `color=` on buttons/icons/notifies.
+
+Built-in slots we override: `primary`, `secondary`, `accent`, `dark`,
+`positive`, `negative`, `warning`, `info`. Custom slots we register: `cancel`,
+`brand-progress`. Palette names like `grey` / `red` work without registration.
 
 ## Quasar and Tailwind
 
-NiceGUI uses Quasar widgets and supports Tailwind utilities:
+NiceGUI uses Quasar widgets and supports Tailwind utilities. Utility *names*
+and Quasar presentation flags belong inside theme constants; pages and
+components do not inline them.
 
-| Purpose | Use | Examples |
-| --- | --- | --- |
-| Widget appearance and behavior | Quasar props | `.props("flat outline")`, `.props("persistent")` |
-| Heading/body typography roles | Quasar | `text-h6`, `text-body2`, `text-caption` |
-| Brand and status colors | Quasar | `color="primary"`, `text-negative` |
-| Layout, spacing, sizing, borders, shadows | Tailwind | `items-center`, `mb-4`, `w-full`, `shadow-none` |
-| Font size and weight | Tailwind | `text-sm`, `font-bold`, `font-medium` |
-| Repeated semantic styles | Shared constants | `CARD_CONTENT`, `ROW_CENTERED`, `TEXT_MUTED` |
+| Purpose                                   | Use                      | Examples                                          |
+| ----------------------------------------- | ------------------------ | ------------------------------------------------- |
+| Widget chrome / Quasar props              | Theme `gui_props`        | `.props(gui_props.flat)`, `.props(gui_props.outline)`     |
+| Quasar `color=` on buttons/icons/notifies | Slot name strings        | `color="primary"`, `color="negative"`, `color="cancel"` |
+| Charts / raw CSS hex                      | Theme `gui_colors`       | `gui_colors.brand_progress`, `gui_colors.chart_highlight` |
+| Heading/body typography roles             | Quasar classes via theme | `TEXT_HEADING` → `text-h6`                        |
+| Layout, spacing, sizing, borders, shadows | Tailwind via theme       | `CARD_CONTENT`, `ROW_ACTIONS`                     |
+| Font size and weight                      | Tailwind via theme       | `TEXT_SM`, `TEXT_BOLD`, `TEXT_WEIGHT_MEDIUM`      |
 
-Use Tailwind utilities instead of Quasar layout/spacing utilities such as
-`q-mb-md` or `q-pa-md`. Keep Quasar's semantic typography and colors.
+Use Tailwind utilities (inside theme constants) instead of Quasar layout/spacing
+utilities such as `q-mb-md` or `q-pa-md`. Keep Quasar's semantic typography and
+colors.
 
 ## Shared constants
 
-Use names that describe the role: `CARD_*`, `ROW_*`, `COL_*`, `TEXT_*`,
-`ICON_*`, and `STYLE_*`. Class constants go to `.classes()`; `STYLE_*`
-constants contain raw CSS and go to `.style()`.
+`theme.py` is the single authority for GUI styling:
+
+- Prefer an existing constant.
+- If none fits, **add** a role-based constant in `theme.py`, then import it.
+- Do not leave class strings, CSS snippets, Quasar `.props()` string literals,
+  or brand hex literals in GUI modules.
+- Unique layouts still get a theme constant; uniqueness is not a reason for a
+  local literal.
+
+Hex palette values live on `GuiColors` (`gui_colors`) and are registered onto
+Quasar slots in `_setup_colors` (see **Quasar color slots** above).
+
+Use names that describe the role: `gui_colors.*`, `CARD_*`, `ROW_*`, `COL_*`,
+`TEXT_*`, `ICON_*`, and `STYLE_*`. Class constants go to `.classes()`; `STYLE_*`
+constants contain raw CSS and go to `.style()`; Quasar presentation flags go
+through `gui_props` to `.props()`; Quasar widget `color=` uses slot name
+strings.
 
 ```python
-from cibmangotree.gui.theme import CARD_CONTENT, STYLE_CENTERED, TEXT_MUTED
+from cibmangotree.gui.theme import (
+    CARD_CONTENT,
+    COL_STEP_BODY,
+    STYLE_CENTERED,
+    TEXT_MUTED,
+    gui_props,
+)
 
-with ui.column().classes("w-full items-center gap-6").style(STYLE_CENTERED):
+with ui.column().classes(COL_STEP_BODY).style(STYLE_CENTERED):
     with ui.card().classes(CARD_CONTENT):
         ui.label("No analyses found").classes(TEXT_MUTED)
+    ui.button("Continue", color="primary").props(gui_props.outline)
 ```
 
-Keep one-off Tailwind utilities local. Add a shared constant when it represents
-a reusable semantic role or the pattern appears in at least three places.
-Compose related constants so their common styles stay synchronized:
+Compose related constants in `theme.py` so their common styles stay
+synchronized:
 
 ```python
 CARD_FLAT = "shadow-none border border-gray-200"
@@ -48,58 +130,14 @@ Keep class ordering consistent: layout, sizing, spacing, typography, then color.
 `TEXT_MUTED` uses `text-grey-8`; info icons use `ICON_INFO`, whose class string
 includes `text-grey-7`. Select the constant by the element's role.
 
-## Initial rollout
+## Enforcement
 
-The convention currently applies to these migrated modules:
-
-- `gui/pages/analysis_workflow/run_step.py`
-- `gui/components/analysis.py`
-- `gui/components/exit_confirmation.py`
-- `gui/components/export_outputs.py`
-- `gui/components/import_options.py`
-- `gui/components/new_project_dialog.py`
-
-Other GUI modules still use their existing styles and will migrate in separate
-PRs. Reusable layout helpers and loading/empty-state components are follow-up
-work under issue [#399](https://github.com/civictechdc/cib-mango-tree/issues/399).
-
-The local `gui-styles` hook checks direct string and f-string arguments to
-`.classes()` for known retired tokens and `.style()` for existing CSS presets.
-It prints the file, line, and suggested replacement. It never modifies files.
-Variable values and arbitrary Python expressions are not evaluated.
-
-The guarded modules are listed in `GUARDED_PATHS` in `gui/_style_rules.py`.
-When a module is migrated, add it there and widen the hook's `files` pattern
-in `.pre-commit-config.yaml`. A test checks that the two scopes match.
-
-## Installing and running hooks
-
-Install the Git hooks once per clone:
-
-```bash
-uv run pre-commit install
-```
-
-This includes the local `gui-styles` hook. If the Git hooks are already installed,
-they pick up changes to `.pre-commit-config.yaml` automatically.
-
-Hooks run during `git commit`, before the commit is created, and check matching
-staged files. They do not run on `git push`. If the hooks pass during commits,
-you do not need to rerun them manually before opening a PR.
-
-You can also run the hooks manually to check all files they cover, including unchanged files. This is optional:
-
-```bash
-uv run pre-commit run --all-files
-```
-
-Formatting hooks may modify files; review their changes and rerun the checks.
-The styling hook reports violations for a contributor to fix by hand.
-
-## Testing before opening a PR
-
-The hooks do not run the test suite. Run it separately before opening a PR:
-
-```bash
-uv run pytest
-```
+The `gui-styles` pre-commit hook runs `gui/_style_rules.py` on modules listed in
+`FILES_TO_CHECK`. It rejects string and f-string arguments to `.classes()`,
+`.style()`, and `.props()`. Quasar `color=` slot name strings are allowed.
+It also flags retired Quasar/layout tokens in class literals. Widen
+`FILES_TO_CHECK` when migrating more modules (the pre-commit hook already
+matches all `gui/**/*.py`; the script enforces only listed files). Coverage of
+listed paths is checked by `test_hook_covers_files_to_check` in
+`gui/tests/test_styles.py`. Install and run hooks via
+[Installation](../get-started/installation.md).

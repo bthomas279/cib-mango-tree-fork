@@ -1,11 +1,15 @@
 [project]
 site_name = "CIB Mango Tree"
 site_author = "CIB Mango Tree"
-site_description = "An interactive python terminal UI wrapper for Mango Tree analyzers."
+site_description = "An interactive GUI toolkit for detecting coordinated inauthentic behavior in social media datasets."
 site_url = "https://cibmangotree.org"
 repo_url = "https://github.com/civictechdc/cib-mango-tree"
 copyright = "Copyright &copy; 2026 CIB Mango Tree"
 extra_css = ["stylesheets/extra.css"]
+extra_javascript = [
+    "plugins/mathjax.js",
+    "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+]
 
 nav = [
     {"Home" = [
@@ -25,8 +29,12 @@ nav = [
                 "guides/contributing/logging.md",
                 "guides/contributing/testing.md",
                 "guides/contributing/styling.md",
+                "guides/contributing/gui-development.md",
                 "guides/contributing/profiling.md",
             ]},
+        ]},
+        {"Analyzers" = [
+            "guides/analyzers/time-coordination-methods.md",
         ]},
         {"Design Philosophy" = [
             "guides/design-philosophy/architecture.md",
@@ -37,12 +45,15 @@ nav = [
     ]},
     {"Reference" = [
         "reference/analyzer_interface.md",
+        "reference/analyzers.md",
         "reference/app.md",
+        "reference/context.md",
         "reference/preprocessing.md",
         "reference/importing.md",
         "reference/meta.md",
         "reference/storage.md",
         "reference/testing.md",
+        "reference/services.md",
         "reference/tokenizer.md",
         "reference/gui.md",
     ]},
@@ -73,15 +84,25 @@ paths = ["src"]
 
 [project.markdown_extensions.admonition]
 
+[project.markdown_extensions.pymdownx.arithmatex]
+generic = true
+
 [project.markdown_extensions.pymdownx.details]
 
 [project.markdown_extensions.attr_list]
+
+[project.markdown_extensions.pymdownx.emoji]
+emoji_generator = "zensical.extensions.emoji.to_svg"
+emoji_index = "zensical.extensions.emoji.twemoji"
 
 [project.markdown_extensions.md_in_html]
 
 [project.markdown_extensions.pymdownx.blocks.caption]
 
 [project.markdown_extensions.pymdownx.superfences]
+custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
 
 [project.markdown_extensions.pymdownx.tabbed]
 alternate_style = true
