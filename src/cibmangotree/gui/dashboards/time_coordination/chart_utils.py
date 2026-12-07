@@ -1,5 +1,7 @@
 """ECharts network plot defaults, click payload helpers, and series builders."""
 
+import math
+
 import networkx as nx
 
 from cibmangotree.gui.theme import gui_colors
@@ -24,11 +26,16 @@ EDGE_COLOR_LEGEND = (
 
 ALL_EDGE_GROUPS = frozenset(key for key, _color, _label in EDGE_COLOR_LEGEND)
 
+ZOOM_MIN = 0.25
+ZOOM_MAX = 8.0
+
 ECHART_GRAPH_DEFAULTS = {
     "type": "graph",
     "layout": "force",
     "symbolSize": 28,
     "roam": "scale",  # zoom only — pan/drag was swallowing edge clicks
+    "roamTrigger": "global",
+    "scaleLimit": {"min": ZOOM_MIN, "max": ZOOM_MAX},
     "label": {
         "show": False,
         "position": "right",

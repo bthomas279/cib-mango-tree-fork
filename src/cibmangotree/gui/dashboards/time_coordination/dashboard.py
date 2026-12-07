@@ -29,6 +29,7 @@ from cibmangotree.analyzers.time_coordination.time_coordination_base.interface i
 from cibmangotree.gui.routes import gui_routes
 from cibmangotree.gui.session import GuiSession
 from cibmangotree.gui.theme import (
+    CARD_EXPLORE_CHART,
     COL_GAP_2,
     COL_GAP_3,
     ROW_CENTERED_GAP,
@@ -202,18 +203,19 @@ class TimeCoordinationDashboardPage(BaseDashboardPage):
 
         self._chart_slot.clear()
         with self._chart_slot:
-            self._chart = (
-                ui.echart(
-                    {
-                        "tooltip": {"show": False},
-                        "series": apply_edge_group_visibility(
-                            series, self._visible_edge_groups()
-                        ),
-                    }
+            with ui.card().tight().classes(CARD_EXPLORE_CHART):
+                self._chart = (
+                    ui.echart(
+                        {
+                            "tooltip": {"show": False},
+                            "series": apply_edge_group_visibility(
+                                series, self._visible_edge_groups()
+                            ),
+                        }
+                    )
+                    .classes(WIDTH_FULL)
+                    .style(STYLE_EXPLORE_CHART)
                 )
-                .classes(WIDTH_FULL)
-                .style(STYLE_EXPLORE_CHART)
-            )
             # NiceGUI ECharts events are namespaced as chart:* (not bare "click").
             self._chart.on(
                 "chart:click",

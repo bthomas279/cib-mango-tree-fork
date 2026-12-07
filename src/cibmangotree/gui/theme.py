@@ -178,6 +178,9 @@ WIDTH_FULL = "w-full"
 
 # Cards — analysis workflow, dialogs, progress UI
 CARD_FLAT = "shadow-none border border-gray-200"
+CARD_EXPLORE_CHART = (
+    f"{WIDTH_FULL} relative {CARD_FLAT}"  # time-coordination network outline
+)
 CARD_CONTENT = f"w-full p-4 {CARD_FLAT}"  # run_step summary
 CARD_PARAM = f"w-72 p-4 {CARD_FLAT}"  # analysis.py param cards
 CARD_MAPPING = f"p-4 {CARD_FLAT}"  # column_mapping_step cards
